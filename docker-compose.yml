@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # 1. PHP-FPM Service
+  app:
+    build:
+      context: .
+      dockerfile: php/Dockerfile
+    container_name: php-admin-app
+    restart: always
+    volumes:
+        # Mount the application code into the container
+      - ./src:/var/www/html
+      - /var/www/html/vendor 
+      - ./.env:/var/www/html/.env 
+
+    environment:
+      - TZ=Asia/Novosibirsk
+
+  # 2. NGINX Web Server
+  web:
+    image: nginx:stable-alpine
+    container_name: php-admin-web
+    restart: always
+    ports:
+     
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app # Wait for PHP-FPM to be ready
+
+  # 3. MySQL Database
+  db:
+    image: mysql:8.0 
+    container_name: php-admin-db
+    restart: always
+    environment:
+      # Variables for MySQL
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # Persistent data storage for MySQL
+      - dbdata:/var/lib/mysql
+      # Run SQL scripts on first startup (for initial setup)
+      - ./db/init:/docker-entrypoint-initdb.d 
+     
+    ports:
+      - "3306:3306"
+
+
+   # 4. phpMyAdmin Service
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: php-admin-pma
+    restart: always
+    environment:
+      PMA_HOST: db 
+      PMA_PORT: 3306 
+      # Setting default credentials from .env
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    ports:
+      - "8081:80"
+    depends_on:
+      - db # Make sure MySQL starts first
+volumes:
+  dbdata:

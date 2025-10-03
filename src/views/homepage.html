@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Homepage</title>
+    <link rel="stylesheet" href="/assets/css/style.css"> 
+</head>
+<body>
+    <h1>Welcome to the Application</h1>
+    
+    <?php if (isset($_SESSION['user_id'])): ?>
+        <p>You are logged in as **<?= htmlspecialchars($_SESSION['user_role'] ?? 'user') ?>**.</p>
+        
+        <?php if (($_SESSION['user_role'] ?? 'user') === 'admin'): ?>
+            <p><a href="/admin/users">Go to Admin Panel (Users List)</a></p>
+        <?php endif; ?>
+
+        <p><a href="/logout">Log Out</a></p>
+    <?php else: ?>
+        <p>Please <a href="/login">Log In</a> to access the admin panel.</p>
+    <?php endif; ?>
+
+</body>
+</html>

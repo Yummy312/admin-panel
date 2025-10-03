@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User List</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+    <h1>User List</h1>
+    
+    <p><a href="/admin/user/create" style="padding: 5px 10px; border: 1px solid green;">Create New User</a></p>
+    
+    <?php if (empty($users)): ?>
+        <p>No registered users found.</p>
+    <?php else: ?>
+        <table border="1" width="100%">
+            <thead>
+                <tr>
+                    <th><a href="/admin/users?sort=id&order=<?= ($sort === 'id' && $order === 'asc') ? 'desc' : 'asc' ?>">ID</a></th>
+                    <th><a href="/admin/users?sort=login&order=<?= ($sort === 'login' && $order === 'asc') ? 'desc' : 'asc' ?>">Login</a></th>
+                    <th>Role</th>
+                    <th>Personal Data (Preview)</th>
+                    <th><a href="/admin/users?sort=created_at&order=<?= ($sort === 'created_at' && $order === 'asc') ? 'desc' : 'asc' ?>">Created At</a></th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($users as $user): ?>
+                <tr id="user-<?= $user['id'] ?>">
+                    <td><?= htmlspecialchars($user['id']) ?></td>
+                    <td><?= htmlspecialchars($user['login']) ?></td>
+                    <td><?= htmlspecialchars($user['role']) ?></td>
+                    <td><?= htmlspecialchars(substr($user['personal_data'], 0, 50)) . (strlen($user['personal_data']) > 50 ? '...' : '') ?></td>
+                    <td><?= htmlspecialchars($user['created_at']) ?></td>
+                    <td>
+                        <a href="/admin/user?id=<?= $user['id'] ?>&action=show">View</a> |
+                        <a href="/admin/user?id=<?= $user['id'] ?>&action=edit">Edit</a> |
+                        <button onclick="deleteUser(<?= $user['id'] ?>)">Delete</button>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 20px;">
+            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                <a href="/admin/users?page=<?= $i ?>&sort=<?= $sort ?>&order=<?= $order ?>" 
+                   style="padding: 5px; border: 1px solid #ccc; margin: 2px; text-decoration: none; 
+                          background-color: <?= $page == $i ? '#eee' : 'white' ?>;">
+                    <?= $i ?>
+                </a>
+            <?php endfor; ?>
+        </div>
+    <?php endif; ?>
+
+    <script>
+    function deleteUser(userId) {
+        if (!confirm('Are you sure you want to delete user ' + userId + '?')) {
+            return;
+        }
+
+        fetch('/admin/user?id=' + userId, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => {
+            if (response.ok) {
+                document.getElementById('user-' + userId).remove();
+                alert('User deleted successfully.');
+            } else if (response.status === 404) {
+                alert('User not found.');
+            } else {
+                alert('Failed to delete user.');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+
+FROM php:8.2-fpm
+
+# Install system dependencies needed for PHP extensions
+RUN apt-get update && apt-get install -y \
+    libzip-dev \
+    unzip \
+    git \
+    libpng-dev \
+    libjpeg-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install required PHP extensions (e.g., mysqli for MySQL, pdo_mysql)
+RUN docker-php-ext-install pdo pdo_mysql mysqli
+
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+COPY src/composer.json ./
+
+RUN composer install --no-dev --optimize-autoloader 
+
+COPY src/ .
+
+EXPOSE 9000
+
+CMD ["php-fpm"]

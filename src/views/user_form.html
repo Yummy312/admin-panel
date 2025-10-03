@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><?= $isEdit ? 'Edit User' : 'Create User' ?></title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <style> .error { color: red; font-size: 0.9em; } </style>
+</head>
+<body>
+    <h1><?= $isEdit ? 'Edit User: ' . htmlspecialchars($user['login']) : 'Create New User' ?></h1>
+    
+    <p><a href="/admin/users">Back to User List</a></p>
+
+    <?php if (!empty($errors['general'])): ?>
+        <p class="error">General Error: <?= htmlspecialchars($errors['general']) ?></p>
+    <?php endif; ?>
+
+    <form method="POST" action="/admin/user/save">
+        <?php if ($isEdit): ?>
+            <input type="hidden" name="id" value="<?= htmlspecialchars($user['id']) ?>">
+        <?php endif; ?>
+        
+        <label for="login">Login:</label><br>
+        <input type="text" id="login" name="login" value="<?= htmlspecialchars($user['login'] ?? '') ?>" required>
+        <?php if (!empty($errors['login'])): ?><span class="error"><?= htmlspecialchars($errors['login']) ?></span><?php endif; ?><br>
+
+        <br>
+
+        <label for="password"><?= $isEdit ? 'New Password (Leave blank to keep old)' : 'Password' ?>:</label><br>
+        <input type="password" id="password" name="password" <?= $isEdit ? '' : 'required' ?>>
+        <?php if (!empty($errors['password'])): ?><span class="error"><?= htmlspecialchars($errors['password']) ?></span><?php endif; ?><br>
+
+        <br>
+
+        <label for="role">User Role:</label><br>
+        <select id="role" name="role" required>
+            <option value="user" <?= (!isset($user) || ($user['role'] ?? 'user') === 'user') ? 'selected' : '' ?>>User</option>
+            <option value="admin" <?= (isset($user) && ($user['role'] ?? 'user') === 'admin') ? 'selected' : '' ?>>Admin</option>
+        </select>
+        <?php if (!empty($errors['role'])): ?><span class="error"><?= htmlspecialchars($errors['role']) ?></span><?php endif; ?><br>
+
+        <br>
+
+        <label for="personal_data">Personal Data:</label><br>
+        <textarea id="personal_data" name="personal_data" rows="5" cols="50"><?= htmlspecialchars($user['personal_data'] ?? '') ?></textarea>
+        <?php if (!empty($errors['personal_data'])): ?><span class="error"><?= htmlspecialchars($errors['personal_data']) ?></span><?php endif; ?><br>
+
+        <br>
+        
+        <button type="submit"><?= $isEdit ? 'Save Changes' : 'Create User' ?></button>
+    </form>
+</body>
+</html>

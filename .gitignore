@@ -1,0 +1,22 @@
+/src/vendor/
+/vendor/
+/src/.env
+.env
+.dockerignore
+*.log
+!composer.lock # Composer lock-файл нужен для стабильности!
+/tmp/*
+/sessions/*
+.DS_Store
+
+# Linux
+*~
+.fuse_hidden*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+
+# Visual Studio Code
+.vscode/
+.idea/

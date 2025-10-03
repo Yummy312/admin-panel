@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="/assets/css/style.css"> 
+    <style> .error { color: red; font-size: 0.9em; } </style>
+</head>
+<body>
+    <h1>Administrator Login</h1>
+    
+    <?php if (!empty($errors['general'])): ?>
+        <p class="error"><?= htmlspecialchars($errors['general']) ?></p>
+    <?php endif; ?>
+
+    <form method="POST" action="/login">
+        
+        <label for="login">Login:</label><br>
+        <input type="text" id="login" name="login" required><br>
+
+        <br>
+        
+        <label for="password">Password:</label><br>
+        <input type="password" id="password" name="password" required><br>
+
+        <br><br>
+        
+        <button type="submit">Log In</button>
+    </form>
+
+    <p><a href="/">Back to Homepage</a></p>
+</body>
+</html>

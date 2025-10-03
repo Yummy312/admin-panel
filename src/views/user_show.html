@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Details: <?= htmlspecialchars($user['login']) ?></title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+    <h1>User Details: <?= htmlspecialchars($user['login']) ?></h1>
+    
+    <p><a href="/admin/users">Back to User List</a></p>
+    
+    <p>
+        <a href="/admin/user?id=<?= $user['id'] ?>&action=edit">Edit User</a>
+    </p>
+
+    <table border="1">
+        <tr>
+            <th>ID</th>
+            <td><?= htmlspecialchars($user['id']) ?></td>
+        </tr>
+        <tr>
+            <th>Login</th>
+            <td><?= htmlspecialchars($user['login']) ?></td>
+        </tr>
+        <tr>
+            <th>Role</th>
+            <td><?= htmlspecialchars($user['role']) ?></td>
+        </tr>
+        <tr>
+            <th>Created At</th>
+            <td><?= htmlspecialchars($user['created_at']) ?></td>
+        </tr>
+        <tr>
+            <th>Personal Data</th>
+            <td><?= nl2br(htmlspecialchars($user['personal_data'])) ?></td>
+        </tr>
+    </table>
+</body>
+</html>
